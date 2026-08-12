@@ -1,10 +1,8 @@
 # Enterprise RAG Engine
 
-website link: https://enterprise-rag-engine-zhef.onrender.com/docs
-
 A lightweight Retrieval-Augmented Generation (RAG) system built with Python, NumPy, Ollama embeddings, and FastAPI.
 
-The project answers questions over a private `.txt` document corpus by loading documents, splitting them into overlapping chunks, embedding those chunks with Ollama `nomic-embed-text`, retrieving the most relevant chunks with cosine similarity, and generating grounded answers with `llama3.2`.
+The project answers questions over a private `.txt` document corpus by loading documents, splitting them into overlapping chunks, embedding those chunks with Ollama `nomic-embed-text`, retrieving the most relevant chunks with cosine similarity, and generating grounded answers with `qwen2.5:7b`.
 
 It does **not** require LangChain, Pinecone, Chroma, FAISS, or a separate vector database.
 
@@ -36,7 +34,7 @@ Retrieve the top-k most relevant chunks
 Inject retrieved chunks into a grounded prompt
      │
      ▼
-llama3.2 generates an answer
+qwen2.5:7b generates an answer
      │
      ▼
 Return answer + source filenames, chunk IDs, scores, and excerpts
@@ -48,7 +46,7 @@ Return answer + source filenames, chunk IDs, scores, and excerpts
 
 - **Private document Q&A** — ask questions over local `.txt` files in the `docs/` folder.
 - **Ollama embeddings** — uses `nomic-embed-text` for lightweight hosted embeddings.
-- **Grounded answer generation** — uses `llama3.2` with retrieved context only.
+- **Grounded answer generation** — uses `qwen2.5:7b` with retrieved context only.
 - **FastAPI REST API** — includes `/query`, `/health`, and `/stats` endpoints.
 - **Retrieval-only fallback** — set `use_llm=false` or run `demo.py --no-llm` to return raw retrieved evidence instead of an LLM-written answer.
 - **Source citations** — API responses include source filename, chunk ID, similarity score, and an excerpt.
@@ -102,18 +100,18 @@ ollama
 
 ## Environment Variables
 
-Optional configuration variables used by `api.py`:
+Optional configuration variables read from a `.env` file by both `api.py` and `demo.py`:
 
 ```env
 DOCS_FOLDER="docs"
 EMBED_MODEL="nomic-embed-text"
-OLLAMA_MODEL="llama3.2"
+OLLAMA_MODEL="qwen2.5:7b"
 CHUNK_SIZE="120"
 OVERLAP="30"
 TOP_K="3"
 ```
 
-Defaults are already set in `api.py`, so no variables are required for normal usage.
+Defaults are already set in the code, so no `.env` file is required for normal usage.
 
 ---
 
@@ -136,7 +134,7 @@ pip install -r requirements.txt
 
 ```bash
 ollama pull nomic-embed-text
-ollama pull llama3.2
+ollama pull qwen2.5:7b
 ```
 
 ### 4. Add documents
@@ -192,8 +190,8 @@ Example response:
 ```json
 {
   "document_count": 50,
-  "chunk_count": 50,
-  "embedding_dimensions": 1536,
+  "chunk_count": 131,
+  "embedding_dimensions": 768,
   "embedding_model": "nomic-embed-text",
   "docs_folder": "docs"
 }
@@ -308,7 +306,7 @@ model, embeddings = embed_chunks(chunks, model_name="nomic-embed-text")
 # Ask a question
 question = "What caused the collapse of Atlantic cod in the Grand Banks?"
 retrieved = retrieve(question, model, embeddings, chunks, top_k=3)
-answer = generate_answer(question, retrieved, use_llm=True, ollama_model="llama3.2")
+answer = generate_answer(question, retrieved, use_llm=True, ollama_model="qwen2.5:7b")
 
 print(answer)
 
@@ -349,9 +347,9 @@ The result is stored as a NumPy matrix.
 
 ### 5. Prompting
 
-`build_prompt()` creates a grounded prompt that instructs the model to answer using only the retrieved context.
+`build_prompt()` creates a grounded prompt that instructs the model to answer from the retrieved context only, without using outside knowledge. The prompt tells the model to treat related statistics, paraphrases, and partial matches as valid answers, so questions worded differently from the documents still get answered.
 
-If the answer is not present in the context, the model is instructed to say:
+Only when the context contains nothing related to the question is the model instructed to say:
 
 ```text
 I do not have enough information in the provided documents to answer this.
@@ -359,7 +357,7 @@ I do not have enough information in the provided documents to answer this.
 
 ### 6. Answer generation
 
-`generate_answer()` calls Ollama chat with `llama3.2` by default.
+`generate_answer()` calls Ollama chat with `qwen2.5:7b` by default.
 
 If `use_llm=False`, or if the Ollama call fails, it returns retrieved evidence directly.
 
@@ -406,7 +404,7 @@ Optional production variables:
 ```env
 DOCS_FOLDER="docs"
 EMBED_MODEL="nomic-embed-text"
-OLLAMA_MODEL="llama3.2"
+OLLAMA_MODEL="qwen2.5:7b"
 CHUNK_SIZE="120"
 OVERLAP="30"
 TOP_K="3"

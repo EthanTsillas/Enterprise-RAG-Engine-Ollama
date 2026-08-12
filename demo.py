@@ -30,10 +30,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DOCS_FOLDER = os.getenv("DOCS_FOLDER")
-MODEL_NAME   = os.getenv("EMBED_MODEL") 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")
-TOP_K = int(os.getenv("TOP_K"))
+DOCS_FOLDER = os.getenv("DOCS_FOLDER", "docs")
+MODEL_NAME   = os.getenv("EMBED_MODEL", "nomic-embed-text")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
+TOP_K = int(os.getenv("TOP_K", "3"))
 
 
 

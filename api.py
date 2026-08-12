@@ -39,12 +39,12 @@ from dotenv import load_dotenv
 # Config
 # ---------------------------------------------------------------------------
 
-DOCS_FOLDER = os.getenv("DOCS_FOLDER")
-MODEL_NAME   = os.getenv("EMBED_MODEL") 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL")
-CHUNK_SIZE   = int(os.getenv("CHUNK_SIZE"))
-OVERLAP      = int(os.getenv("OVERLAP"))
-DEFAULT_TOP_K = int(os.getenv("TOP_K"))
+DOCS_FOLDER = os.getenv("DOCS_FOLDER", "docs")
+MODEL_NAME   = os.getenv("EMBED_MODEL", "nomic-embed-text") 
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
+CHUNK_SIZE   = int(os.getenv("CHUNK_SIZE", "120"))
+OVERLAP      = int(os.getenv("OVERLAP", "30"))
+DEFAULT_TOP_K = int(os.getenv("TOP_K", "3"))
 
 # ---------------------------------------------------------------------------
 # Index — built once at startup, shared across all requests
