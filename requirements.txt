@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+numpy>=1.26.0
+ollama
+
+# Then do: 
+# ollama pull nomic-embed-text
+# ollama pull llama3.2
